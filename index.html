@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>توقعات المباريات ⚽</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+  body {
+    margin: 0;
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #d0f0fd;
+    min-height: 100vh;
+    direction: rtl;
+  }
+  .container {
+    max-width: 900px;
+    margin: 2rem auto 4rem;
+    background: rgba(20, 40, 60, 0.9);
+    padding: 2rem 3rem;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #1e90ffaa;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #00e5ff;
+    text-shadow: 0 0 8px #00e5ffaa;
+  }
+  form {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .team-inputs {
+    flex: 1 1 300px;
+    background: #0a3d62cc;
+    padding: 1.5rem 1.8rem;
+    border-radius: 12px;
+    box-shadow: 0 0 15px #00bfff88;
+  }
+  .team-inputs h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #00d8ff;
+    text-align: center;
+    text-shadow: 0 0 6px #00d8ffbb;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    color: #a0e7ff;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    border: none;
+    font-size: 1rem;
+    background: #0c4a6e;
+    color: #d0f0fd;
+    box-shadow: inset 0 0 5px #00bfffaa;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: 2px solid #00e5ff;
+    background: #0e5a8a;
+  }
+  .full-width {
+    flex-basis: 100%;
+    margin-top: 1.5rem;
+  }
+  button {
+    width: 100%;
+    padding: 0.9rem;
+    background: #00e5ff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #003344;
+    box-shadow: 0 0 15px #00e5ffcc;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #00b8cc;
+    box-shadow: 0 0 20px #00b8ccdd;
+  }
+  #result {
+    margin-top: 2rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #0a3d62cc;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 20px #00e5ffbb;
+  }
+  th, td {
+    padding: 0.9rem 1.2rem;
+    text-align: right;
+    border-bottom: 1px solid #0077aa;
+    color: #a0e7ff;
+  }
+  th {
+    background: #005f8a;
+    color: #00e5ff;
+    text-shadow: 0 0 5px #00e5ffbb;
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  .error {
+    color: #ff6b6b;
+    font-weight: 700;
+    margin-top: 1rem;
+    text-align: center;
+  }
+  /* خلفية نقاط متحركة */
+  .background {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  }
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float 25s linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateX(0) translateY(0); }
+    100% { transform: translateX(-100vw) translateY(100vh); }
+  }
+</style>
+</head>
+<body>
+
+<div class="background" id="background"></div>
+
+<div class="container">
+  <h1>توقعات المباريات ⚽</h1>
+  <form id="predictionForm" autocomplete="off">
+    <div class="team-inputs" id="team1Inputs">
+      <h2>مدخلات الفريق الأول (المستضيف)</h2>
+      <label for="team1">اسم الفريق:</label>
+      <input type="text" id="team1" name="team1" required placeholder="مثال: ريال مدريد" />
+
+      <label for="matches1">عدد المباريات الأخيرة:</label>
+      <input type="number" id="matches1" name="matches1" min="1" required />
+
+      <label for="goalsScored1">إجمالي الأهداف المسجلة:</label>
+      <input type="number" id="goalsScored1" name="goalsScored1" min="0" required />
+
+      <label for="goalsConceded1">إجمالي الأهداف المستقبلة:</label>
+      <input type="number" id="goalsConceded1" name="goalsConceded1" min="0" required />
+    </div>
+
+    <div class="team-inputs" id="team2Inputs">
+      <h2>مدخلات الفريق الثاني (الضيف)</h2>
+      <label for="team2">اسم الفريق:</label>
+      <input type="text" id="team2" name="team2" required placeholder="مثال: برشلونة" />
+
+      <label for="matches2">عدد المباريات الأخيرة:</label>
+      <input type="number" id="matches2" name="matches2" min="1" required />
+
+      <label for="goalsScored2">إجمالي الأهداف المسجلة:</label>
+      <input type="number" id="goalsScored2" name="goalsScored2" min="0" required />
+
+      <label for="goalsConceded2">إجمالي الأهداف المستقبلة:</label>
+      <input type="number" id="goalsConceded2" name="goalsConceded2" min="0" required />
+    </div>
+
+    <div class="team-inputs full-width" style="background:#004466cc; box-shadow: 0 0 15px #00e5ffcc;">
+      <h2>النتيجة المتوقعة</h2>
+      <label for="likelyScore">أدخل النتيجة المتوقعة (مثال: 2-1):</label>
+      <input type="text" id="likelyScore" name="likelyScore" pattern="^\d+-\d+$" placeholder="مثال: 2-1" required />
+    </div>
+
+    <button type="submit">احسب التوقع</button>
+  </form>
+
+  <div id="result"></div>
+  <div class="error" id="errorMsg"></div>
+</div>
+
+<script>
+  const predictions = {
+    1: "1FT", 2: "XFT", 3: "2FT", 4: "1H", 5: "XH",
+    6: "2H", 7: "M0.5", 8: "P0.5", 9: "M1.5", 10: "P1.5",
+    11: "M2.5", 12: "P2.5", 13: "M3.5", 14: "P3.5", 15: "M4.5",
+    16: "P4.5", 17: "GG", 18: "NG", 19: "DC 1X", 20: "DC 12",
+    21: "DC X2", 22: "0-1 B", 23: "2-3 B", 24: "4+ B", 25: "AH -1.5",
+    26: "AH +1.5", 27: "FST", 28: "LST", 29: "NG1", 30: "NG2",
+    31: "1H M1.5", 32: "2H M1.5", 33: "BOTH H", 34: "G15", 35: "G30",
+    36: "C+8.5", 37: "C-8.5", 38: "1C", 39: "2C", 40: "RC",
+    41: "Y+3.5", 42: "PRO E1", 43: "PRO E2", 44: "X/P", 45: "1/M",
+    46: "2/M", 47: "1/P", 48: "2/P", 49: "PMT", 50: "XMT",
+    51: "MMT", 52: "bb", 53: "AB", 54: "1MT/P.05", 55: "2MT",
+    56: "01/2", 57: "2/1", 58: "+4B", 59: "FST15", 60: "FST30",
+    61: "NoGoal", 62: "OddGoals", 63: "EvenGoals", 64: "WinBothH",
+    65: "ScoreBothH", 66: "AnytimeGoal1"
+  };
+
+  const form = document.getElementById('predictionForm');
+  const resultDiv = document.getElementById('result');
+  const errorMsg = document.getElementById('errorMsg');
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    errorMsg.textContent = '';
+    resultDiv.innerHTML = '';
+
+    const team1 = form.team1.value.trim();
+    const team2 = form.team2.value.trim();
+    const matches_team1 = parseInt(form.matches1.value);
+    const matches_team2 = parseInt(form.matches2.value);
+    const goals_scored1 = parseInt(form.goalsScored1.value);
+    const goals_scored2 = parseInt(form.goalsScored2.value);
+    const goals_conceded1 = parseInt(form.goalsConceded1.value);
+    const goals_conceded2 = parseInt(form.goalsConceded2.value);
+    const likely_score = form.likelyScore.value.trim();
+
+    const scoreMatch = likely_score.match(/^(\d+)-(\d+)$/);
+    if (!scoreMatch) {
+      errorMsg.textContent = 'النتيجة المتوقعة غير صحيحة. الرجاء إدخالها بالشكل الصحيح مثل 2-1.';
+      return;
+    }
+    const home_exp = parseInt(scoreMatch[1]);
+    const away_exp = parseInt(scoreMatch[2]);
+
+    const avg_scored1 = goals_scored1 / Math.max(matches_team1, 1);
+    const avg_conceded1 = goals_conceded1 / Math.max(matches_team1, 1);
+    const avg_scored2 = goals_scored2 / Math.max(matches_team2, 1);
+    const avg_conceded2 = goals_conceded2 / Math.max(matches_team2, 1);
+
+    const stat_index = (avg_scored1 - avg_conceded2) + (avg_scored2 - avg_conceded1);
+
+    const score_diff = home_exp - away_exp;
+    let likely_index = 2;
+    if (score_diff > 0) likely_index = 1;
+    else if (score_diff < 0) likely_index = 3;
+
+    let final_index = Math.round((0.5 * stat_index * 10) + (0.5 * likely_index * 10));
+    let pred_index = ((final_index % 66) + 66) % 66 + 1;
+    let final_prediction = predictions[pred_index] || "لا يوجد توقع";
+
+    const now = new Date();
+    const timestamp = now.toLocaleString('ar-EG', { hour12: false });
+
+    resultDiv.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>الحقل</th><th>القيمة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>الفريق المستضيف</td><td>${team1}</td></tr>
+          <tr><td>الفريق الضيف</td><td>${team2}</td></tr>
+          <tr><td>النتيجة المتوقعة</td><td>${likely_score}</td></tr>
+          <tr><td>الكود المختار</td><td>${pred_index}</td></tr>
+          <tr><td>التوقع النهائي</td><td>${final_prediction}</td></tr>
+          <tr><td>الوقت</td><td>${timestamp}</td></tr>
+        </tbody>
+      </table>
+    `;
+  });
+
+  // خلفية نقاط متحركة
+  const background = document.getElementById('background');
+  const colors = ['#00e5ff', '#00bfff', '#00aaff', '#0088cc', '#006699'];
+  const dotsCount = 40;
+
+  for(let i=0; i<dotsCount; i++) {
+    const dot = document.createElement('div');
+    dot.classList.add('dot');
+    const size = Math.random() * 7 + 3;
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    dot.style.top = Math.random() * 100 + 'vh';
+    dot.style.left = Math.random() * 100 + 'vw';
+    dot.style.animationDuration = (20 + Math.random() * 20) + 's';
+    dot.style.animationDelay = (Math.random() * 20) + 's';
+    background.appendChild(dot);
+  }
+</script>
+
+</body>
+</html>
